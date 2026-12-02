@@ -26,6 +26,8 @@ import {
   WhatsAppQueueStats,
   WhatsAppQueueConfig,
   WhatsAppPairingCodeResponse,
+  ReportFilters,
+  RegistrationsReportResponse,
 } from '../types/index.js';
 
 const API_BASE = '/api';
@@ -724,5 +726,80 @@ export const api = {
       headers: getAuthHeader(),
     });
     return handleResponse(res);
+  },
+
+  // ==========================================
+  // REPORTES DE REGISTRADOS Y EXCEL (ADMIN)
+  // ==========================================
+
+  async getAdminRegistrationsReport(
+    filters: ReportFilters = {}
+  ): Promise<RegistrationsReportResponse> {
+    const params = new URLSearchParams();
+    if (filters.status) params.append('status', filters.status);
+    if (filters.ticketTypeId) params.append('ticketTypeId', filters.ticketTypeId);
+    if (filters.checkinStatus) params.append('checkinStatus', filters.checkinStatus);
+    if (filters.paymentMethod) params.append('paymentMethod', filters.paymentMethod);
+    if (filters.search) params.append('search', filters.search);
+
+    const res = await fetch(`${API_BASE}/admin/reports/registrations?${params.toString()}`, {
+      headers: getAuthHeader(),
+    });
+    return handleResponse(res);
+  },
+
+  async downloadAdminRegistrationsExcel(
+    filters: ReportFilters = {},
+    scope: 'all' | 'filtered' = 'all'
+  ): Promise<string> {
+    const params = new URLSearchParams();
+    params.append('scope', scope);
+    if (scope === 'filtered') {
+      if (filters.status) params.append('status', filters.status);
+      if (filters.ticketTypeId) params.append('ticketTypeId', filters.ticketTypeId);
+      if (filters.checkinStatus) params.append('checkinStatus', filters.checkinStatus);
+      if (filters.paymentMethod) params.append('paymentMethod', filters.paymentMethod);
+      if (filters.search) params.append('search', filters.search);
+    }
+
+    const res = await fetch(`${API_BASE}/admin/reports/export-excel?${params.toString()}`, {
+      headers: getAuthHeader(),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        localStorage.removeItem('tedx_auth_token');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent('tedx_auth_expired', {
+              detail: {
+                code: errData.code || 'TOKEN_EXPIRED',
+                error: errData.error || 'Tu sesión ha expirado. Por favor inicia sesión nuevamente.',
+              },
+            })
+          );
+        }
+      }
+      throw new Error(errData.error || 'No se pudo descargar el archivo Excel');
+    }
+
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const filename =
+      (match && match[1]) ||
+      `TEDx_USFX_2026_Registrados_${scope === 'filtered' ? 'Filtrado' : 'Completo'}.xlsx`;
+
+    const blob = await res.blob();
+    const objectUrl = window.URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(objectUrl);
+
+    return filename;
   },
 };

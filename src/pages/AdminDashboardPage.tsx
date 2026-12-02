@@ -36,6 +36,8 @@ import {
   X,
   Building2,
   ChevronDown,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react';
 import {
   DashboardStats,
@@ -61,10 +63,12 @@ import { Button } from '../components/ui/Button.js';
 import { Modal } from '../components/ui/Modal.js';
 import { ConfirmModal } from '../components/ui/ConfirmModal.js';
 import { AlertModal } from '../components/ui/AlertModal.js';
+import { AdminReportsTab } from '../components/admin/AdminReportsTab.js';
 
 export const AdminDashboardPage: React.FC = () => {
-  const [activeAdminTab, setActiveAdminTab] = useState<'orders' | 'speakers' | 'certificates' | 'tickets' | 'payment' | 'backgrounds' | 'sponsors' | 'whatsapp' | 'users'>('orders');
+  const [activeAdminTab, setActiveAdminTab] = useState<'orders' | 'reports' | 'speakers' | 'certificates' | 'tickets' | 'payment' | 'backgrounds' | 'sponsors' | 'whatsapp' | 'users'>('orders');
   const [mobileTabMenuOpen, setMobileTabMenuOpen] = useState(false);
+  const [quickExportLoading, setQuickExportLoading] = useState(false);
 
   // Pestaña WhatsApp (Evolution API)
   const [waStatus, setWaStatus] = useState<WhatsAppInstanceStatus | null>(null);
@@ -249,6 +253,22 @@ export const AdminDashboardPage: React.FC = () => {
 
   const closeAlert = () => {
     setAlertModalConfig((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  const handleQuickExportExcel = async () => {
+    setQuickExportLoading(true);
+    try {
+      const filename = await api.downloadAdminRegistrationsExcel({}, 'all');
+      showAlert(
+        `Reporte Excel "${filename}" descargado con éxito (incluye Asistentes Confirmados, Todas las Órdenes y Resumen de Aforo).`,
+        'success',
+        'Excel Generado'
+      );
+    } catch (err: any) {
+      showAlert(err.message || 'No se pudo descargar el Excel.', 'error', 'Error de Exportación');
+    } finally {
+      setQuickExportLoading(false);
+    }
   };
 
   const loadData = async () => {
@@ -1192,17 +1212,45 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       {/* Header del Panel */}
-      <div className="border-b border-zinc-800 pb-5">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-ted-red uppercase tracking-widest mb-1.5">
-          <Shield className="w-4 h-4 text-ted-red" />
-          Portal Administrativo Oficial TEDx
+      <div className="print:hidden border-b border-zinc-800 pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-ted-red uppercase tracking-widest mb-1.5">
+            <Shield className="w-4 h-4 text-ted-red" />
+            Portal Administrativo Oficial TEDx
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Panel de Administración
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
+            Control de validación bancaria, conferencistas, tarifas en Bs, configuración de cobro QR y accesos del equipo.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Panel de Administración
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-2xl">
-          Control de validación bancaria, conferencistas, tarifas en Bs, configuración de cobro QR y accesos del equipo.
-        </p>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveAdminTab('reports')}
+            leftIcon={<FileSpreadsheet className="w-4 h-4 text-emerald-400" />}
+            className={`text-xs font-bold ${
+              activeAdminTab === 'reports'
+                ? 'border-emerald-500 bg-emerald-950/50 text-emerald-300'
+                : 'border-zinc-700 text-zinc-200 hover:bg-zinc-800'
+            }`}
+          >
+            Ver Reportes
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            isLoading={quickExportLoading}
+            onClick={handleQuickExportExcel}
+            leftIcon={<Download className="w-4 h-4" />}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40"
+          >
+            Descargar Excel (.xlsx)
+          </Button>
+        </div>
       </div>
 
       {/* Configuración declarativa de pestañas */}
@@ -1214,6 +1262,13 @@ export const AdminDashboardPage: React.FC = () => {
             fullLabel: 'Órdenes & Validaciones',
             icon: <DollarSign className="w-4 h-4 text-emerald-400" />,
             badge: stats ? `${stats.pendingApprovals}` : undefined,
+          },
+          {
+            id: 'reports' as const,
+            label: 'Reportes / Excel',
+            fullLabel: 'Reportes & Exportar Excel',
+            icon: <FileSpreadsheet className="w-4 h-4 text-emerald-400" />,
+            badge: stats ? `${stats.totalTickets}` : undefined,
           },
           {
             id: 'speakers' as const,
@@ -1275,7 +1330,7 @@ export const AdminDashboardPage: React.FC = () => {
         const currentTab = adminTabsConfig.find((t) => t.id === activeAdminTab) || adminTabsConfig[0];
 
         return (
-          <>
+          <div className="print:hidden">
             {/* VISTA MÓVIL (sm:hidden): Menú desplegable táctil + Barra de píldoras suave */}
             <div className="sm:hidden space-y-2.5">
               {/* Botón Selector Principal en Celular */}
@@ -1453,7 +1508,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </>
+          </div>
         );
       })()}
 
@@ -3497,6 +3552,11 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* PESTAÑA: REPORTES Y EXPORTACIÓN EXCEL */}
+      {activeAdminTab === 'reports' && (
+        <AdminReportsTab onNotify={showAlert} />
       )}
 
       {/* MODAL: Crear / Editar Usuario */}

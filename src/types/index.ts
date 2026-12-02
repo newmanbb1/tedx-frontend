@@ -379,3 +379,143 @@ export interface WhatsAppPairingCodeResponse {
   code?: string;
   state?: string;
 }
+
+export interface ReportFilters {
+  status?: string;
+  ticketTypeId?: string;
+  checkinStatus?: string;
+  paymentMethod?: string;
+  search?: string;
+}
+
+export interface RegistrationReportRow {
+  ticketId: string;
+  ticketCode: string;
+  attendeeName: string;
+  attendeeDocumentId: string;
+  attendeePhone: string;
+  attendeeEmail: string;
+  ticketTypeId: string;
+  ticketTypeName: string;
+  unitPrice: number;
+  isCheckedIn: boolean;
+  checkInCount: number;
+  checkedInAt: string | null;
+  checkedInAtFormatted: string;
+  checkedInByName: string;
+  orderId: string;
+  orderNumber: string;
+  orderStatus: OrderStatus;
+  orderStatusLabel: string;
+  paymentMethod: PaymentMethod;
+  paymentMethodLabel: string;
+  proofReferenceNumber: string;
+  buyerName: string;
+  buyerDocumentId: string;
+  buyerPhone: string;
+  collectedByName: string;
+  reviewedByName: string;
+  orderCreatedAt: string;
+  orderCreatedAtFormatted: string;
+  orderReviewedAtFormatted: string;
+  certificateCode: string;
+}
+
+export interface OrderReportRow {
+  orderId: string;
+  orderNumber: string;
+  status: OrderStatus;
+  statusLabel: string;
+  createdAtFormatted: string;
+  buyerName: string;
+  buyerDocumentId: string;
+  buyerPhone: string;
+  buyerEmail: string;
+  ticketsCount: number;
+  categoriesLabel: string;
+  totalAmount: number;
+  paymentMethod: PaymentMethod;
+  paymentMethodLabel: string;
+  proofReferenceNumber: string;
+  collectedByName: string;
+  reviewedByName: string;
+  reviewedAtFormatted: string;
+  adminNotes: string;
+  attendeesSummary: string;
+}
+
+export interface CategoryBreakdownRow {
+  id: string;
+  name: string;
+  price: number;
+  totalQuota: number;
+  remainingQuota: number;
+  confirmedSold: number;
+  pendingInQueue: number;
+  checkedInCount: number;
+  totalScans: number;
+  attendancePercentage: number;
+  confirmedRevenue: number;
+}
+
+export interface PaymentBreakdownRow {
+  method: PaymentMethod;
+  label: string;
+  approvedOrders: number;
+  confirmedTickets: number;
+  confirmedRevenue: number;
+  revenuePercentage: number;
+}
+
+export interface TeamBreakdownRow {
+  userId: string;
+  name: string;
+  email: string;
+  area: 'VALIDADOR' | 'VOLUNTARIO' | 'PUERTA';
+  countLabel: string;
+  count: number;
+  secondaryValue: number;
+}
+
+export interface RegistrationsReportResponse {
+  eventName: string;
+  generatedAt: string;
+  appliedFilters: {
+    status: string;
+    ticketTypeId: string;
+    checkinStatus: string;
+    paymentMethod: string;
+    search: string;
+  };
+  globalCounts: {
+    totalOrders: number;
+    approvedOrders: number;
+    pendingReviewOrders: number;
+    pendingPaymentOrders: number;
+    rejectedOrders: number;
+    cancelledOrders: number;
+    totalAllTickets: number;
+    totalApprovedTickets: number;
+    checkedInApprovedTickets: number;
+    totalScansCount: number;
+    checkInPercentage: number;
+    totalConfirmedRevenue: number;
+  };
+  filteredCounts: {
+    registrationsCount: number;
+    ordersCount: number;
+    checkedInCount: number;
+    scansCount: number;
+    revenueSum: number;
+  };
+  registrations: RegistrationReportRow[];
+  filteredOrders: OrderReportRow[];
+  ticketTypes: Array<{ id: string; name: string; price: number }>;
+  summary: {
+    categories: CategoryBreakdownRow[];
+    paymentMethods: PaymentBreakdownRow[];
+    teamValidators: TeamBreakdownRow[];
+    teamVolunteers: TeamBreakdownRow[];
+    teamCheckin: TeamBreakdownRow[];
+  };
+}

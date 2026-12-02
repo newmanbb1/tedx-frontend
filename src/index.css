@@ -70,3 +70,15 @@
   background-size: 260px auto;
 }
 
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}
+

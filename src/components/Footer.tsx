@@ -11,7 +11,7 @@ export const Footer: React.FC = () => {
   }, []);
 
   return (
-    <footer className="bg-zinc-950 border-t border-zinc-900 text-zinc-400 py-16">
+    <footer className="bg-zinc-950 border-t border-zinc-900 text-zinc-400 py-16 print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Sección de Sponsors Destacada */}

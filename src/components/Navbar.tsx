@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isCheckin = user?.role === 'CHECKIN' || user?.role === 'STAFF' || isAdmin;
 
   return (
-    <nav className={`sticky top-0 z-50 w-full border-b border-zinc-800/80 transition-colors ${
+    <nav className={`sticky top-0 z-50 w-full border-b border-zinc-800/80 transition-colors print:hidden ${
       mobileMenuOpen ? 'bg-zinc-950' : 'bg-ted-black/90 backdrop-blur-md'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
